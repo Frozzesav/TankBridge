@@ -19,8 +19,10 @@ jobs:
         run: ./packaging/macos/build-installer.sh
       - name: Verify both architectures and minimum OS
         run: |
-          lipo dist/TankBridge.app/Contents/MacOS/TankBridge -verify_arch arm64 x86_64
-          lipo dist/TankBridgeAudio.driver/Contents/MacOS/TankBridgeAudio -verify_arch arm64 x86_64
+          for binary in dist/TankBridge.app/Contents/MacOS/TankBridge dist/TankBridgeAudio.driver/Contents/MacOS/TankBridgeAudio; do
+            architectures="$(lipo -archs "$binary")"
+            [[ " $architectures " == *" arm64 "* && " $architectures " == *" x86_64 "* ]]
+          done
           otool -l dist/TankBridge.app/Contents/MacOS/TankBridge | grep -A5 LC_BUILD_VERSION
       - uses: actions/upload-artifact@v4
         with:

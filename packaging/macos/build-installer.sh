@@ -16,8 +16,10 @@ lipo -create .build-cache/driver/arm64 .build-cache/driver/x86_64 -output "$DRIV
 cp packaging/macos/driver.plist "$DRIVER/Contents/Info.plist"
 cp vendor/blackhole/LICENSE "$DRIVER/Contents/Resources/LICENSE"
 codesign --force --sign - "$DRIVER"
-lipo dist/TankBridge.app/Contents/MacOS/TankBridge -verify_arch arm64 x86_64
-lipo "$DRIVER/Contents/MacOS/TankBridgeAudio" -verify_arch arm64 x86_64
+for binary in dist/TankBridge.app/Contents/MacOS/TankBridge "$DRIVER/Contents/MacOS/TankBridgeAudio"; do
+  architectures="$(lipo -archs "$binary")"
+  [[ " $architectures " == *" arm64 "* && " $architectures " == *" x86_64 "* ]] || { echo "Missing universal architecture: $binary ($architectures)" >&2; exit 1; }
+done
 STAGE="$PWD/.build-cache/pkg-root"
 # Only the generated staging directory is replaced; installed apps/drivers are untouched.
 rm -rf "$STAGE"
