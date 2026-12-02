@@ -138,7 +138,7 @@ struct ContentView: View {
                 Text("В созвоне: микрофон — TankBridge Audio (или BlackHole 2ch), звук — наушники. Отключи шумоподавление, чтобы гитара не обрезалась. Комбик поставь подальше от микрофона Mac и начни с небольшой громкости.")
                     .font(.system(size: 12)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 16) {
-                    Link("Скачать общий установщик ↗", destination: URL(string: "https://github.com/Frozzesav/TankBridge/releases/latest")!)
+                    Link("Скачать общий установщик ↗", destination: URL(string: "https://github.com/Frozzesav/TankBridge/releases")!)
                     Link("Открыть Телемост ↗", destination: URL(string: "https://telemost.yandex.ru")!)
                     Spacer()
                     Button { model.refresh() } label: { Image(systemName: "arrow.clockwise"); Text("Обновить устройства") }.buttonStyle(.plain).disabled(model.running || model.busy)

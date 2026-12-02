@@ -50,7 +50,7 @@ final class Routing {
         let hardware = engine.outputNode.inputFormat(forBus: 0)
         guard hardware.sampleRate > 0, hardware.channelCount >= 2,
               let format = AVAudioFormat(standardFormatWithSampleRate: hardware.sampleRate, channels: 2) else {
-            throw BridgeError(message: "BlackHole недоступен. Обнови список устройств.")
+            throw BridgeError(message: "Виртуальный аудиовыход недоступен. Обнови список устройств.")
         }
         captures.append(try Capture(device: microphone, channel: mic, selection: 0, outputRate: format.sampleRate))
         captures.append(try Capture(device: instrument, channel: guitar, selection: selection, outputRate: format.sampleRate))

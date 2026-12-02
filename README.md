@@ -2,7 +2,7 @@
 
 **Your voice + your guitar. One microphone input for calls.**
 
-[English](README.md) · [Русский](docs/README.ru.md) · [Downloads](https://github.com/Frozzesav/TankBridge/releases/latest) · [Platform guide](docs/PLATFORMS.md)
+[English](README.md) · [Русский](docs/README.ru.md) · [Downloads](https://github.com/Frozzesav/TankBridge/releases) · [Platform guide](docs/PLATFORMS.md)
 
 TankBridge mixes a physical microphone and a USB guitar processor/audio interface into one virtual microphone. Use the mix with any calling or recording app that can select an audio input. Your guitar can keep playing directly through the processor's OUT jack to an amplifier.
 
@@ -16,7 +16,7 @@ It is not limited to TANK-G or Yandex Telemost. Zoom, Discord, Telegram, OBS and
 | Windows 10 22H2 / Windows 11 x64 | `TankBridge-2.0.0-Windows-x64-Setup.exe` or portable ZIP | **VB-CABLE**, original vendor package already included |
 | Linux | No build | Deferred; not currently implemented |
 
-Get the files from [Releases](https://github.com/Frozzesav/TankBridge/releases/latest). **No separate driver download is needed.** Drivers still require system installation, administrator approval, and a restart.
+Get the files from [Releases](https://github.com/Frozzesav/TankBridge/releases). **No separate driver download is needed.** Drivers still require system installation, administrator approval, and a restart.
 
 **macOS:** run the package and restart. It installs the app and the virtual audio driver. Select `TankBridge Audio` in TankBridge and in the call app. Existing BlackHole 2ch remains supported and is not removed.
 

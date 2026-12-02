@@ -9,6 +9,7 @@
   <ItemGroup><PackageReference Include="NAudio" Version="2.2.1"/></ItemGroup>
   <ItemGroup>
     <Content Include="../../vendor-downloads/VBCABLE_Driver_Pack46.zip" Link="Drivers/VBCABLE_Driver_Pack46.zip" CopyToOutputDirectory="PreserveNewest"/>
+    <Content Include="../../vendor-downloads/DOTNET-*.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
     <Content Include="../../LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest"/>
     <Content Include="../../THIRD_PARTY_NOTICES.md" Link="THIRD_PARTY_NOTICES.md" CopyToOutputDirectory="PreserveNewest"/>
     <Content Include="../../vendor-downloads/NAudio-LICENSE.txt" Link="NAudio-LICENSE.txt" CopyToOutputDirectory="PreserveNewest"/>

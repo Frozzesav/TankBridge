@@ -11,6 +11,10 @@ Build-time names and bundle ID are changed. No official BlackHole installer, bin
 
 NAudio is used under the MIT license. Copyright Mark Heath and contributors. Source: https://github.com/naudio/NAudio/tree/v2.2.1 . Its license is included in the Windows package (NAudio-LICENSE.txt).
 
+## Windows: .NET runtime
+
+The self-contained Windows distribution includes Microsoft .NET 10 runtime components. The runtime MIT license and third-party notices are included as DOTNET-LICENSE.txt and DOTNET-THIRD-PARTY-NOTICES.txt. Source: https://github.com/dotnet/runtime .
+
 ## Windows: VB-CABLE (separate proprietary component)
 
 The original VBCABLE_Driver_Pack46.zip is included AS IS as a separate component under VB-Audio's distribution rules. It is NOT GPL-licensed and is NOT part of TankBridge's GPL source. Installation is optional and uses the original vendor installer with Windows administrator approval.
