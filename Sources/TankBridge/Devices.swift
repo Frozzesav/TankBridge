@@ -7,7 +7,7 @@ struct Device: Identifiable, Hashable {
     let name: String
     let inputs: Int
     let outputs: Int
-    var virtual: Bool { name.lowercased().contains("blackhole") }
+    var virtual: Bool { uid == "TankBridgeAudio_UID" || name.lowercased().contains("blackhole") }
 }
 enum Devices {
     static func string(_ id: AudioObjectID, _ selector: AudioObjectPropertySelector) -> String {

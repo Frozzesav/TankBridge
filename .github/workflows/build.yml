@@ -1,0 +1,48 @@
+name: Build desktop apps
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macos:
+    name: macOS universal + integrated driver
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Offline DSP tests
+        run: ./test.sh
+      - name: Build app and integrated installer (macOS 12+, Intel + Apple Silicon)
+        run: ./packaging/macos/build-installer.sh
+      - name: Verify both architectures and minimum OS
+        run: |
+          lipo -verify_arch arm64 x86_64 dist/TankBridge.app/Contents/MacOS/TankBridge
+          lipo -verify_arch arm64 x86_64 dist/TankBridgeAudio.driver/Contents/MacOS/TankBridgeAudio
+          otool -l dist/TankBridge.app/Contents/MacOS/TankBridge | grep -A5 LC_BUILD_VERSION
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TankBridge-macOS
+          path: dist/TankBridge-2.0.0-macOS-universal.pkg
+          retention-days: 30
+  windows:
+    name: Windows x64 + bundled VB-CABLE
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build, test and package
+        shell: pwsh
+        run: ./packaging/windows/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TankBridge-Windows
+          path: |
+            dist/TankBridge-2.0.0-Windows-x64.zip
+            dist/TankBridge-2.0.0-Windows-x64-Setup.exe
+          retention-days: 30

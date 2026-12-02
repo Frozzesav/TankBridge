@@ -1,0 +1,13 @@
+TankBridge 2.0.0 — Windows 10 22H2 / Windows 11 x64
+
+The installer includes the .NET runtime and the original VB-CABLE package as a separate component. No separate driver download is needed. In TankBridge, click "Install virtual microphone" if CABLE Input is missing, confirm Windows administrator approval, complete the vendor installer and restart Windows. Existing VB-CABLE users can skip this step.
+
+VB-CABLE is donationware by VB-Audio. All participations are welcome.
+Origin / support / licenses: https://vb-cable.com/ and https://shop.vb-audio.com/
+Professional deployments in organizations are subject to VB-Audio's licensing conditions: https://vb-audio.com/Services/licensing.htm . VB-CABLE remains proprietary; it is not relicensed under GPL.
+
+В комплекте — среда .NET и отдельный неизменённый пакет VB-CABLE. Отдельно скачивать драйвер не нужно. Если нет CABLE Input, нажмите в приложении "Установить драйвер", подтвердите права администратора, завершите установку VB-Audio и перезагрузите Windows. Если VB-CABLE уже установлен, этот шаг не нужен.
+
+VB-CABLE — donationware от VB-Audio; поддержка автора приветствуется. Для профессионального развёртывания действуют условия VB-Audio. Приложение TankBridge — GPL-3.0, VB-CABLE — отдельный проприетарный компонент.
+
+TankBridge for Windows is an initial port. Build and offline audio tests are automated; actual USB device/call testing still needs a Windows PC. These binaries are not Authenticode signed. Do not disable Windows security to run them.

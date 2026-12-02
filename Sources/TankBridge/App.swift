@@ -31,7 +31,7 @@ import AudioRing
             Task { @MainActor in
                 guard let self else { return }
                 if let route = self.routing {
-                    self.diagnostics = "Голос: \(tb_written(route.mic.pointer) > 0 ? "поток идёт" : "нет данных") · Гитара: \(tb_written(route.guitar.pointer) > 0 ? "поток идёт" : "нет данных") · BlackHole: \(self.outputLevel > 0.0001 ? "есть звук" : "тишина")"
+                    self.diagnostics = "Голос: \(tb_written(route.mic.pointer) > 0 ? "поток идёт" : "нет данных") · Гитара: \(tb_written(route.guitar.pointer) > 0 ? "поток идёт" : "нет данных") · Выход: \(self.outputLevel > 0.0001 ? "есть звук" : "тишина")"
                     self.outputLevel = max(tb_level(route.loopback.pointer), self.outputLevel * 0.78)
                     self.micLevel = max(tb_level(route.mic.pointer), self.micLevel * 0.78)
                     self.guitarLevel = max(tb_level(route.guitar.pointer), self.guitarLevel * 0.78)
@@ -65,8 +65,8 @@ import AudioRing
         if !inputs.contains(where: { $0.id == guitarID }) {
             guitarID = remembered("guitar", in: inputs) ?? inputs.first(where: { $0.name.lowercased().contains("tank") || $0.name.lowercased().contains("usb") })?.id ?? 0
         }
-        if !outputs.contains(where: { $0.id == outputID }) { outputID = remembered("output", in: outputs) ?? outputs.first?.id ?? 0 }
-        if outputs.isEmpty { status = "Нужен BlackHole 2ch — установи его по ссылке ниже." }
+        if !outputs.contains(where: { $0.id == outputID }) { outputID = remembered("output", in: outputs) ?? outputs.first(where: { $0.uid == "TankBridgeAudio_UID" })?.id ?? outputs.first?.id ?? 0 }
+        if outputs.isEmpty { status = "Установи TankBridge Audio из общего установщика и перезагрузи Mac." }
     }
     func updateGains() {
         guard let route = routing else { return }
@@ -89,7 +89,7 @@ import AudioRing
                 updateGains()
                 try route.start()
                 running = true
-                status = "Передаём голос + гитару в \(output.name). Выбери этот микрофон в Телемосте."
+                status = "Передаём голос + гитару в \(output.name). Выбери этот микрофон в приложении созвона."
                 for (key, device) in [("mic", mic), ("guitar", guitar), ("output", output)] { UserDefaults.standard.set(device.uid, forKey: key) }
             } catch { stop(); status = error.localizedDescription }
         }
@@ -116,7 +116,7 @@ struct ContentView: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text("TANK / BRIDGE").font(.system(size: 29, weight: .bold, design: .rounded))
-                    Text("Твой голос и гитара. Один вход для Телемоста.").foregroundStyle(.secondary)
+                    Text("Твой голос и гитара. Один вход для созвонов.").foregroundStyle(.secondary)
                 }
                 Spacer()
                 HStack(spacing: 6) { Circle().fill(model.running ? Color.mint : .gray).frame(width: 7, height: 7); Text(model.running ? "В ЭФИРЕ" : "ОЖИДАНИЕ").font(.system(size: 10, weight: .bold, design: .monospaced)) }.padding(10).background(panel, in: Capsule())
@@ -127,18 +127,18 @@ struct ContentView: View {
             }
             HStack {
                 Image(systemName: "arrow.triangle.merge").foregroundStyle(.mint).font(.title2)
-                VStack(alignment: .leading, spacing: 4) { Text("Виртуальный микрофон").fontWeight(.semibold); Text("Этот вход выбери в настройках Телемоста").font(.caption).foregroundStyle(.secondary) }
+                VStack(alignment: .leading, spacing: 4) { Text("Виртуальный микрофон").fontWeight(.semibold); Text("Этот вход выбери в приложении созвона").font(.caption).foregroundStyle(.secondary) }
                 Spacer()
                 Picker("Выход", selection: $model.outputID) { Text("Выбрать…").tag(UInt32(0)); ForEach(model.outputs) { Text($0.name).tag($0.id) } }.labelsHidden().frame(width: 190).disabled(model.running || model.busy)
             }.padding(17).background(panel, in: RoundedRectangle(cornerRadius: 14))
             VStack(alignment: .leading, spacing: 10) {
                 Text("ПОДКЛЮЧЕНИЕ").font(.system(size: 10, weight: .bold, design: .monospaced)).foregroundStyle(.secondary)
-                Text("Гитара → TANK-G → OUT → комбик\n                             ↳ USB → Mac → TankBridge → Телемост")
+                Text("Гитара → TANK-G → OUT → комбик\n                             ↳ USB → Mac → TankBridge → созвон")
                     .font(.system(size: 12, design: .monospaced)).lineSpacing(5)
-                Text("В Телемосте: микрофон — BlackHole 2ch, звук — наушники. Отключи шумоподавление, чтобы гитара не обрезалась. Комбик поставь подальше от микрофона Mac и начни с небольшой громкости.")
+                Text("В созвоне: микрофон — TankBridge Audio (или BlackHole 2ch), звук — наушники. Отключи шумоподавление, чтобы гитара не обрезалась. Комбик поставь подальше от микрофона Mac и начни с небольшой громкости.")
                     .font(.system(size: 12)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 16) {
-                    Link("Установить BlackHole 2ch ↗", destination: URL(string: "https://existential.audio/blackhole/")!)
+                    Link("Скачать общий установщик ↗", destination: URL(string: "https://github.com/Frozzesav/TankBridge/releases/latest")!)
                     Link("Открыть Телемост ↗", destination: URL(string: "https://telemost.yandex.ru")!)
                     Spacer()
                     Button { model.refresh() } label: { Image(systemName: "arrow.clockwise"); Text("Обновить устройства") }.buttonStyle(.plain).disabled(model.running || model.busy)
@@ -150,7 +150,7 @@ struct ContentView: View {
                 Text(model.status).font(.system(size: 12)).foregroundStyle(model.running ? Color.mint : Color.secondary).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 Button { model.running ? model.stop() : model.start() } label: {
-                    Label(model.busy ? "Доступ…" : model.running ? "Остановить" : "Начать передачу", systemImage: model.running ? "stop.fill" : "play.fill").fontWeight(.semibold).padding(.horizontal, 12).padding(.vertical, 8)
+                    Label(model.busy ? "Доступ…" : model.running ? "Остановить" : "Начать передачу", systemImage: model.running ? "stop.fill" : "play.fill").font(.system(size: 13, weight: .semibold)).padding(.horizontal, 12).padding(.vertical, 8)
                 }.buttonStyle(.borderedProminent).tint(model.running ? .orange : .mint).foregroundStyle(.black).disabled(model.busy || (!model.ready && !model.running))
             }
         }.padding(28).frame(width: 760).background(Color(red: 0.065, green: 0.075, blue: 0.085)).preferredColorScheme(.dark)
@@ -181,7 +181,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
     var body: some Scene {
-        WindowGroup("TankBridge") { ContentView() }.windowResizability(.contentSize)
+        WindowGroup("TankBridge") { ContentView() }
             .commands { CommandGroup(replacing: .newItem) {} }
     }
 }

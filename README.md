@@ -2,140 +2,117 @@
 
 **Your voice + your guitar. One microphone input for calls.**
 
-[English](README.md) · [Русский](docs/README.ru.md) · [Download for Mac](https://github.com/Frozzesav/TankBridge/releases/latest)
+[English](README.md) · [Русский](docs/README.ru.md) · [Downloads](https://github.com/Frozzesav/TankBridge/releases/latest) · [Platform guide](docs/PLATFORMS.md)
 
-TankBridge is a native macOS audio mixer for a built-in microphone and a USB guitar processor such as the **M‑VAVE TANK‑G**. It sends their mix to **BlackHole 2ch**, which a calling or recording app can use as its microphone input. Your guitar continues to play through your physical amplifier directly from the TANK‑G's OUT jack.
+TankBridge mixes a physical microphone and a USB guitar processor/audio interface into one virtual microphone. Use the mix with any calling or recording app that can select an audio input. Your guitar can keep playing directly through the processor's OUT jack to an amplifier.
 
-**It is not tied to Yandex Telemost.** Use it with an app that lets you select BlackHole as an audio input, including calling apps, browser meetings, and recording software. Zoom, Discord, Telegram, OBS, and Telemost are examples of potential destinations; each app's audio settings and processing differ. The original setup was checked with TANK‑G on Apple Silicon; other combinations have not all been tested.
+It is not limited to TANK-G or Yandex Telemost. Zoom, Discord, Telegram, OBS and browser meetings are potential destinations; settings and music processing differ. Only the original TANK-G / Apple Silicon setup has live hardware feedback so far. See verification limits below.
+
+## Download and install
+
+| Platform | Download | Virtual microphone |
+|---|---|---|
+| macOS 12 Monterey or newer, Intel + Apple Silicon | `TankBridge-2.0.0-macOS-universal.pkg` | **TankBridge Audio**, integrated driver built from GPL source |
+| Windows 10 22H2 / Windows 11 x64 | `TankBridge-2.0.0-Windows-x64-Setup.exe` or portable ZIP | **VB-CABLE**, original vendor package already included |
+| Linux | No build | Deferred; not currently implemented |
+
+Get the files from [Releases](https://github.com/Frozzesav/TankBridge/releases/latest). **No separate driver download is needed.** Drivers still require system installation, administrator approval, and a restart.
+
+**macOS:** run the package and restart. It installs the app and the virtual audio driver. Select `TankBridge Audio` in TankBridge and in the call app. Existing BlackHole 2ch remains supported and is not removed.
+
+**Windows:** run setup or extract the portable ZIP. Open TankBridge; if CABLE Input is missing, click **Install virtual microphone / Установить драйвер**, complete the original VB-Audio setup with administrator approval, and restart. Choose **CABLE Input** as TankBridge's output and **CABLE Output** as the calling app's microphone.
+
+VB-CABLE is donationware by [VB-Audio](https://vb-cable.com/); all participations are welcome. It is a separate proprietary component, bundled unchanged under the vendor's distribution conditions. See [third-party notices](THIRD_PARTY_NOTICES.md), especially for professional deployments.
+
+**Signing and testing:** these community builds are not Developer ID / Authenticode signed or Apple notarized. System security may restrict them; do not disable security globally. Windows is a first port. CI builds and offline DSP tests are not a substitute for a real Windows USB/call test. macOS 12 / Intel are deployment targets, not a claim that they were tested on hardware. [Detailed platform status](docs/PLATFORMS.md).
 
 ## How it works
 
 ```text
-Guitar → TANK-G ── OUT ───────────────────────→ Amplifier
-            │
-            └─ USB → Guitar input ─┐
-                                   ├─ TankBridge → BlackHole 2ch → Call / recorder
-Mac microphone → Voice input ─────┘
+Guitar → Processor ── OUT ────────────────────→ Amplifier
+             │
+             └─ USB → Guitar input ─┐
+                                    ├─ TankBridge → Virtual microphone → Call / recorder
+Physical microphone → Voice input ─┘
 
-Call / meeting audio ─────────────────────────→ Headphones on the Mac
+Call audio ─────────────────────────────────→ Headphones
 ```
 
-The amplifier path is direct hardware monitoring. TankBridge mixes audio for the call; it does not route your microphone into the amplifier or play the mix through your Mac's speakers. No aggregate audio device is required.
-
-## Requirements
-
-- macOS 13 or later.
-- A USB audio input: the original setup uses M‑VAVE TANK‑G and a USB **data** cable.
-- A separate microphone input, usually the Mac's built-in microphone.
-- [BlackHole 2ch](https://existential.audio/blackhole/), installed separately.
-- A destination app/browser that supports selecting an audio input, plus microphone permission.
-- Headphones for hearing the other person, and a guitar amplifier if you want the direct OUT monitoring path.
-
-The downloadable app is built for **Apple Silicon**. Intel builds are not provided or tested. The current app interface is in **Russian**; this documentation is available in both languages.
+The amplifier route is direct hardware monitoring. TankBridge sends the mix to the virtual microphone, not to your speakers or amp. It does not capture all desktop audio. An aggregate audio device is not required on Mac.
 
 ## Quick start
 
-1. Download `TankBridge-macOS-arm64-v1.0.2.zip` from [Releases](https://github.com/Frozzesav/TankBridge/releases/latest), unzip it, and open `TankBridge.app`. You can move the app to Applications.
-2. Install **BlackHole 2ch** from its [official website](https://existential.audio/blackhole/). The installer may require an administrator password and a restart. Restart the browser and TankBridge after installation.
-3. Connect your guitar to TANK‑G **IN**, TANK‑G **OUT** to the amplifier, and TANK‑G to the Mac over USB. Start with the amp volume low.
-4. In TankBridge select **Voice / Голос** → the Mac microphone, **Guitar / Гитара** → TANK‑G (it may appear as `USB-Audio`), and **Virtual microphone / Виртуальный микрофон** → `BlackHole 2ch`.
-5. Click **Start streaming / Начать передачу** and allow microphone access. Speak and play a few notes: the input meters should respond. The status line reports input streams and whether the BlackHole input has a signal.
-6. In your calling/recording app, choose **BlackHole 2ch** as the microphone/input. Choose **headphones** as the speakers/output. Do not choose BlackHole as the listening output.
-7. Disable noise suppression and, where available, automatic gain control for music. Some apps offer a music/original-sound mode. These options vary; speech processing can suppress sustained guitar notes.
-8. Keep TankBridge open during the call. Use its two volume sliders to balance voice and guitar. **Stop / Остановить** ends routing to BlackHole.
+1. Connect the guitar to the processor's IN, OUT to the amplifier, and USB to the computer using a **data** cable. Start at low amp volume.
+2. Select two different physical inputs: voice microphone and USB guitar. On Mac the processor may appear as `USB-Audio`.
+3. Select the virtual output: **TankBridge Audio** (Mac), **BlackHole 2ch** (existing Mac setups), or **CABLE Input** (Windows).
+4. Start routing and allow microphone access. Speak and play: the input meters should respond. If the guitar is silent, stop and try channel 2 or 1 + 2.
+5. In the call/recording app, choose **TankBridge Audio / BlackHole 2ch** on Mac or **CABLE Output** on Windows as the microphone. Choose headphones as the listening output.
+6. Disable speech noise suppression and automatic gain where possible; use a music/original-sound mode if provided. Keep TankBridge open during the call.
 
-### Example: Yandex Telemost in a browser
+A running status or moving mixer meter does not prove the remote person can hear you. Confirm the destination app's input meter and check with the other person. Mac additionally reads the virtual device's input to detect a signal locally; Windows shows the local mixed output level, not remote readback.
 
-Allow microphone access for the site and the browser. In the meeting's audio settings select `BlackHole 2ch` as the microphone, headphones as the output, and turn off noise suppression. If BlackHole does not appear, restart the browser after installing the driver. See [Telemost's audio settings](https://yandex.ru/support/yandex-360/business/telemost/web/ru/call/access).
+### Russian interface labels
 
-### Russian interface guide
+Mac UI is currently Russian. Windows controls are bilingual.
 
-| App label | Meaning |
-| --- | --- |
-| Голос | Voice / microphone input |
-| Гитара | Guitar / USB input |
-| Канал: 1 / 2 / 1 + 2 | Channel 1, channel 2, or the average of both |
-| Виртуальный микрофон | Output to BlackHole |
+| Label | Meaning |
+|---|---|
+| Голос / Гитара | Voice input / guitar input |
+| Канал 1 / 2 / 1 + 2 | First channel, second channel, or their average |
+| Виртуальный микрофон | Virtual output |
 | Начать передачу / Остановить | Start / stop routing |
-| В ЭФИРЕ | Routing is running; this does not prove the remote listener can hear it |
-| Поток идёт / Нет данных | Input callbacks are arriving / no input data |
-| BlackHole: есть звук / тишина | A signal was detected on BlackHole's input / no signal detected at that moment |
+| В ЭФИРЕ | Routing is running |
+| Поток идёт / Нет данных | Input data arriving / no input data |
+| Выход: есть звук / тишина | Mac virtual-input signal detected / currently silent |
 
 ## Troubleshooting
 
-| Symptom | What to check |
-| --- | --- |
-| Start is disabled | Select two **different physical inputs** and BlackHole as the output. Check USB connection and refresh devices. |
-| BlackHole is missing | Install the **2ch** driver, complete any requested restart, then reopen TankBridge and the destination app. |
-| No voice | Check the Voice device, mute button, and slider. Allow TankBridge in System Settings → Privacy & Security → Microphone. |
-| No guitar | Check power, the USB data cable, preset/tuner mute, and input meter. Stop routing and try channel **2**, then **1 + 2**. |
-| BlackHole has sound, but the other person hears nothing | Select BlackHole in the destination app/site, allow its mic access, unmute in the call, and check its input meter. The system default microphone may still be selected. |
-| Guitar is chopped up or fades out | Turn off noise suppression and automatic gain, or enable the destination app's music mode if available. |
-| Distortion | Lower the input sliders and/or the TANK‑G USB recording level if available. A peak clamp prevents values above full scale; it cannot repair an already clipped source. |
-| Guitar sounds doubled or roomy | The Mac microphone can also pick up the amplifier. Move the amp farther away, lower its volume, or use a closer/directional voice microphone. |
-| Echo from the call | Listen to the other person through headphones instead of speakers. |
-| Device disconnected / changed | Reconnect it, refresh the devices, and start routing again. Automatic reconnection is not implemented. |
-| You do not hear the mix on the Mac | Expected: the mix goes to BlackHole for the destination app. Hear your guitar directly through the TANK‑G/amp path. |
+| Problem | Check |
+|---|---|
+| No virtual device | Complete driver installation and restart; reopen the call app and refresh devices. |
+| Start is disabled / invalid inputs | Choose two different physical input devices and a supported virtual output. |
+| No voice | Check microphone permission, selected device, level and mute. Windows: allow microphone access for desktop apps in Settings. |
+| No guitar | Check processor power, USB data cable, tuner/preset mute and channel selection. Windows requires a shared-mode WASAPI endpoint; ASIO-only drivers are not supported. |
+| Local signal, but silent call | Select the virtual microphone in the destination app/site, allow access and unmute. On Windows, Input/Output names are reversed between sender and receiver. |
+| Guitar cuts out | Disable voice noise suppression / automatic gain or enable music mode in the call app. |
+| Distortion | Lower source and mixer levels; the hard peak clamp cannot repair an already clipped source. |
+| Doubled/roomy guitar | The microphone may pick up the amp as well as USB. Move the amp farther away or turn it down; use a closer voice mic. |
+| Echo from other person | Listen through headphones, not speakers. |
+| Device changed / disconnected | Stop, reconnect, refresh and start again. Automatic reconnection is not implemented. |
+| No mix from speakers | Expected: the mix is sent to the virtual input. Monitor guitar through the processor/amp. |
 
-A moving input meter confirms a local source, not delivery to the remote listener. BlackHole signal detection checks the virtual input locally; confirm the final call with the other person.
+## Build and tests
 
-## Features and limits
-
-- Two independent physical inputs with separate level controls (0–150%) and mute buttons.
-- Guitar channel selection: 1, 2, or the average of 1 + 2.
-- Identical mono mix in both stereo output channels.
-- Direct Core Audio HAL input capture; AVAudioEngine output to BlackHole.
-- Linear resampling with small clock-drift correction between devices. Intended for calls, not high-end studio sample-rate conversion.
-- Hard peak clamp at ±0.98 (about −0.18 dBFS). Lower levels to avoid audible clipping.
-- Local readback meter for the BlackHole input.
-- No built-in effects, echo cancellation, voice isolation, recording, or automatic destination-app configuration.
-- The amp can bleed into the microphone; software mixing cannot eliminate that acoustic path.
-
-## Privacy and distribution
-
-TankBridge processes audio locally and sends the mix to the selected virtual audio device. It does not save recordings or upload audio itself. Your destination app controls any transmission or recording. Selected device identifiers are stored locally for the next launch. System default input/output settings are not changed.
-
-BlackHole is a separate third-party driver and is **not bundled** in this repository or the app archive. The app is locally ad-hoc signed, not Apple Developer ID signed or notarized. macOS may restrict opening it; only open a build you trust, or build from source. Do not disable system security globally.
-
-## Build from source
-
-Install Apple's Command Line Tools (including Swift 5.9+), then:
-
-```sh
-git clone https://github.com/Frozzesav/TankBridge.git
-cd TankBridge
-./build.sh
-```
-
-The result is `dist/TankBridge.app`, built for the host architecture. The script uses SwiftPM's native build system and local caches. Development was validated with Apple Swift 6.4.2 on Apple Silicon; older toolchains and Intel hardware have not been verified.
-
-List audio devices without starting routing:
-
-```sh
-dist/TankBridge.app/Contents/MacOS/TankBridge --devices
-```
-
-Run the offline DSP checks with AddressSanitizer and UndefinedBehaviorSanitizer:
+macOS, with Apple's Command Line Tools and Swift 5.9+:
 
 ```sh
 ./test.sh
+./packaging/macos/build-installer.sh
 ```
 
-The checks exercise 60 seconds of 44.1/48/96 kHz input resampled to 48 kHz, output frequency/RMS, mute, and peak limiting. They do not replace hardware or call testing. Both live input streams and nonzero BlackHole readback were verified on the original Mac; the user reported the setup was working.
+Builds a universal app, custom-named driver and integrated .pkg in `dist/`. Full Xcode or a toolchain with both architecture runtimes is needed for universal app linking. On an Apple Silicon-only toolchain, use `TB_ARCHS=arm64 ./build.sh` for an app-only build; the CI installer is always checked for both architectures.
 
-## Project structure
+Windows, with .NET 10 SDK, PowerShell and Inno Setup 6:
 
-| Path | Purpose |
-| --- | --- |
-| `Sources/TankBridge/App.swift` | SwiftUI interface and routing state |
-| `Sources/TankBridge/Devices.swift` | Core Audio device discovery |
-| `Sources/TankBridge/Audio.swift` | Input lifecycle, mixer output, BlackHole readback |
-| `Sources/AudioRing/HALInput.c` | Direct HAL input capture |
-| `Sources/AudioRing/AudioRing.c` | Ring buffers, resampling, gain, peak clamp |
-| `build.sh` / `test.sh` | App packaging / offline DSP checks |
+```powershell
+./packaging/windows/build.ps1
+```
 
-## References
+Builds a self-contained x64 ZIP and setup EXE. It downloads the original VB-CABLE archive from the vendor, verifies its pinned SHA-256, and includes it unchanged. No .NET runtime installation is needed by the end user. CI builds both platforms on pushes to `main`.
 
-- [BlackHole source and installation](https://github.com/ExistentialAudio/BlackHole)
-- [Apple: AVAudioSourceNode](https://developer.apple.com/documentation/avfaudio/avaudiosourcenode)
-- [Telemost: camera and audio settings](https://yandex.ru/support/yandex-360/business/telemost/web/ru/call/access)
+DSP tests exercise 60-second signals at 44.1/48/96 kHz → 48 kHz, frequency/RMS, mute and peak limiting. Corresponding source and build scripts are included in the release source archive. [More build and uninstall details](docs/PLATFORMS.md).
+
+## Privacy and license
+
+Audio is processed locally and routed to a virtual device. TankBridge does not save recordings or upload audio itself; the destination app controls any recording/transmission. System default input/output devices are not changed. Mac remembers selected device identifiers locally.
+
+TankBridge application and Mac driver integration: **GPL-3.0-only** ([LICENSE](LICENSE)). The Mac driver derives from BlackHole by Existential Audio and uses its own name/identity; it is not an official BlackHole installer. NAudio is MIT-licensed. VB-CABLE is separately licensed donationware, not GPL. [Notices](THIRD_PARTY_NOTICES.md).
+
+## Code layout
+
+- `Sources/TankBridge/`: SwiftUI Mac app and Core Audio routing.
+- `Sources/AudioRing/`: HAL input capture and C audio buffers.
+- `vendor/blackhole/`: pinned GPL driver source and upstream notices.
+- `windows/`: WinForms app, WASAPI routing, C# audio buffers/tests.
+- `packaging/`: platform installers and pinned vendor-download checks.
+- `.github/workflows/build.yml`: builds, tests and downloadable CI artifacts.
