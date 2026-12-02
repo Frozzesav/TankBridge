@@ -16,8 +16,8 @@ lipo -create .build-cache/driver/arm64 .build-cache/driver/x86_64 -output "$DRIV
 cp packaging/macos/driver.plist "$DRIVER/Contents/Info.plist"
 cp vendor/blackhole/LICENSE "$DRIVER/Contents/Resources/LICENSE"
 codesign --force --sign - "$DRIVER"
-lipo -verify_arch arm64 x86_64 dist/TankBridge.app/Contents/MacOS/TankBridge
-lipo -verify_arch arm64 x86_64 "$DRIVER/Contents/MacOS/TankBridgeAudio"
+lipo dist/TankBridge.app/Contents/MacOS/TankBridge -verify_arch arm64 x86_64
+lipo "$DRIVER/Contents/MacOS/TankBridgeAudio" -verify_arch arm64 x86_64
 STAGE="$PWD/.build-cache/pkg-root"
 # Only the generated staging directory is replaced; installed apps/drivers are untouched.
 rm -rf "$STAGE"
