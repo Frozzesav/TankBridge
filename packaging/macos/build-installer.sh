@@ -26,7 +26,17 @@ rm -rf "$STAGE"
 mkdir -p "$STAGE/Applications" "$STAGE/Library/Audio/Plug-Ins/HAL"
 ditto dist/TankBridge.app "$STAGE/Applications/TankBridge.app"
 ditto "$DRIVER" "$STAGE/Library/Audio/Plug-Ins/HAL/TankBridgeAudio.driver"
-pkgbuild --root "$STAGE" --ownership recommended --identifier local.tankbridge.package \
+pkgbuild --analyze --root "$STAGE" .build-cache/pkg-components.plist
+python3 - <<'PYCOMPONENTS'
+import plistlib
+from pathlib import Path
+path = Path('.build-cache/pkg-components.plist')
+components = plistlib.loads(path.read_bytes())
+for component in components:
+    component['BundleIsRelocatable'] = False
+path.write_bytes(plistlib.dumps(components))
+PYCOMPONENTS
+pkgbuild --root "$STAGE" --component-plist .build-cache/pkg-components.plist --ownership recommended --identifier local.tankbridge.package \
   --version 2.0.0 --install-location / .build-cache/TankBridge-component.pkg
 productbuild --distribution packaging/macos/distribution.xml --package-path .build-cache \
   --resources packaging/macos dist/TankBridge-2.0.0-macOS-universal.pkg
